@@ -1,0 +1,110 @@
+<!DOCTYPE html><html><head><title>Dodgers</title><meta http-equiv="content-type" content="text/html; charset=UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui=1"><meta charset="UTF-8"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="description" content=""><link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" href="icon64.png"><link rel="apple-touch-icon" sizes="180x180" href="icon180.png"><link rel="icon" type="image/png" sizes="32x32" href="icon32.png"><link rel="icon" type="image/png" sizes="16x16" href="icon16.png"><style>html,body {
+  margin: 0;
+  padding: 0;
+  background-color: #000;
+  overflow:hidden;
+  font-family: Verdana;
+}
+.noselect {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  -khtml-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+#canvaswrapper {
+  text-align: center ;
+}
+</style><style>@font-face { font-family: "BitCell" ; src: url("fonts/BitCell.ttf") format("truetype"); }</style><script>window.fonts = ["BitCell"]</script></head><body class="noselect custom-cursor" oncontextmenu="return false;"><div id="canvaswrapper"></div><script type="text/javascript">var resources = {"images":[{"file":"icon.png","version":0,"size":0,"properties":{}},{"file":"player.png","version":47,"size":339,"properties":{"frames":1,"fps":5}}],"assets":[],"maps":{},"sounds":[],"music":[]};
+var graphics = "M1";
+
+</script><script type="text/javascript">var orientation = 'any' ;
+var aspect = 'free' ;
+var ms_libs = [] ;
+window.skip_service_worker = true;
+window.exported_project = true;
+window.ms_use_server = false ;
+</script><script src="runner.js"></script><script src="brython.js"></script><script src="brython_stdlib.js"></script><script src="microengine.js"></script></body><script type="text/python">from browser import window
+import traceback
+import sys
+
+def execute(str,filename):
+  try:
+    code = compile(str,filename,"exec")
+    return exec(code,globals())
+  except BaseException as err:
+    exp = traceback.format_exception(err)
+    sys.stderr.write(exp)
+  except Error as err:
+    exp = traceback.format_exception(err)
+    sys.stderr.write(exp)
+
+window.python = execute
+window.glob = globals()
+window.pythonLoaded()
+</script><script>window.pythonLoaded = function() {
+  window.player = new Player() ;
+  document.body.focus() ;
+}
+window.addEventListener("load",function() {
+  brython() ;
+}) ;
+
+</script><script id="code" type="text/x-microscript">
+
+# 1. Safe key-checking helper for MicroStudio Python
+def isKeyPressed(keyName):
+    if hasattr(keyboard, keyName):
+        return keyboard[keyName] != 0
+    return False
+
+# 2. Starting values (also acts as our reset function)
+def init():
+    global playerY, verticalSpeed, obstacleX, obstacleY, playerScore
+    playerY = 0
+    verticalSpeed = 0
+    obstacleX = 160
+    obstacleY = 0
+    playerScore = 0
+
+# 3. Physics, movement, and collisions (runs 60 times/sec)
+def update():
+    global playerY, verticalSpeed, obstacleX, obstacleY, playerScore
+    
+    # Gravity pulls downward
+    verticalSpeed -= 0.25
+    
+    # Boost upward when pressing Space or Up
+    if isKeyPressed("SPACE") or isKeyPressed("UP"):
+        verticalSpeed = 3.5  
+        
+    # Apply vertical speed to player position
+    playerY += verticalSpeed
+    
+    # Slide obstacle from right to left
+    obstacleX -= 3.5
+    
+    # Reset obstacle to the right side and add a point when it passes
+    if obstacleX < -160:
+        obstacleX = 160
+        obstacleY = (system.time() % 140) - 70
+        playerScore += 1
+        
+    # Check if player hit the obstacle (player is fixed at x = -60)
+    if abs(-60 - obstacleX) < 25 and abs(playerY - obstacleY) < 25:
+        init()
+        
+    # Check if player flew off the top or bottom of the screen
+    if playerY > 95 or playerY < -95:
+        init()
+
+# 4. Painting the screen (runs 60 times/sec)
+def draw():
+    screen.clear("rgb(20, 40, 80)")
+    screen.drawSprite("player", -60, playerY, 40, 40)
+    screen.fillRect(obstacleX, obstacleY, 24, 24, "red")
+    screen.drawText("Score: " + str(playerScore), 0, 80, 14, "white")
+
+
+</script></html>
